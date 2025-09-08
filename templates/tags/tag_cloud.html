@@ -1,0 +1,43 @@
+<div class="tag-cloud">
+    <h3>Популярные теги</h3>
+    {% for tag in tags %}
+        <span class="tag tag-size-{{ tag.size|floatformat:0 }}" 
+              data-count="{{ tag.session_count }}">
+            {{ tag.name }}
+        </span>
+    {% empty %}
+        <p>Теги не найдены</p>
+    {% endfor %}
+</div>
+
+<style>
+.tag-cloud {
+    margin: 20px 0;
+    padding: 15px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background: #f9f9f9;
+}
+
+.tag {
+    display: inline-block;
+    margin: 3px;
+    padding: 5px 10px;
+    background: #007bff;
+    color: white;
+    text-decoration: none;
+    border-radius: 3px;
+    transition: all 0.3s;
+}
+
+.tag-size-1 { font-size: 12px; }
+.tag-size-2 { font-size: 14px; }
+.tag-size-3 { font-size: 16px; }
+.tag-size-4 { font-size: 18px; }
+.tag-size-5 { font-size: 20px; font-weight: bold; }
+
+.tag:hover {
+    background: #0056b3;
+    transform: scale(1.05);
+}
+</style>

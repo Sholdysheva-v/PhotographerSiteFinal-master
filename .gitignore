@@ -1,0 +1,7 @@
+.venv
+migrations
+__pycache__
+.vscode
+db.sqlite3
+images
+venv

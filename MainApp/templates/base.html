@@ -1,0 +1,98 @@
+{% load static %}
+{% load photo_tags %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Фотоуслуги{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="min-h-screen bg-gray-50 flex flex-col">
+    <header class="bg-white shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-6">
+                <a href="{% url 'index' %}" class="text-2xl font-bold text-gray-900 hover:text-blue-600 transition-colors">
+                    Фотоуслуги
+                </a>
+                <nav>
+                    <ul class="flex space-x-8">
+                        <li><a href="{% url 'index' %}" class="text-gray-700 hover:text-blue-600 transition-colors">Главная</a></li>
+                        
+                        <!-- Выпадающее меню фотосессий -->
+                        <li class="relative group">
+                            <a href="{% url 'photo_sessions_list' %}" class="text-gray-700 hover:text-blue-600 transition-colors flex items-center">
+                                Фотосессии
+                                <svg class="w-4 h-4 ml-1" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                                </svg>
+                            </a>
+                            <ul class="absolute left-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
+                                <li><a href="{% url 'photo_sessions_list' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Все фотосессии</a></li>
+                                <li><a href="{% url 'photo_sessions_by_type' 'portrait' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Портретная съемка</a></li>
+                                <li><a href="{% url 'photo_sessions_by_type' 'wedding' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Свадебная съемка</a></li>
+                                <li><a href="{% url 'photo_sessions_by_type' 'family' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Семейная съемка</a></li>
+                                <li><a href="{% url 'photo_sessions_by_type' 'children' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Детская съемка</a></li>
+                                <li><a href="{% url 'photo_sessions_by_type' 'event' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Событийная съемка</a></li>
+                            </ul>
+                        </li>
+                        
+                        <li><a href="{% url 'tag_list' %}" class="text-gray-700 hover:text-blue-600 transition-colors">Теги</a></li>
+                        
+                        <li><a href="{% url 'statistics' %}" class="text-gray-700 hover:text-blue-600 transition-colors">Статистика</a></li>
+                        
+                        <li><a href="{% url 'order' 1 %}" class="text-gray-700 hover:text-blue-600 transition-colors">Мой заказ</a></li>
+                        
+                        <!-- Выпадающее меню "Еще" -->
+                        <li class="relative group">
+                            <a href="#" class="text-gray-700 hover:text-blue-600 transition-colors flex items-center">
+                                Еще
+                                <svg class="w-4 h-4 ml-1" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path>
+                                </svg>
+                            </a>
+                            <ul class="absolute right-0 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-10">
+                                <li><a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">О нас</a></li>
+                                <li><a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Портфолио</a></li>
+                                <li><a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Контакты</a></li>
+                                <li><a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Отзывы</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+    
+    <main class="flex-1">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+    
+    <footer class="bg-gray-800 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <p class="text-center">© {% now "Y" %} Фотоуслуги. Все права защищены.</p>
+        </div>
+    </footer>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

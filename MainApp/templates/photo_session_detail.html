@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ session.title }} - Фотоуслуги{% endblock %}
+
+{% block content %}
+    <div class="max-w-4xl mx-auto">
+        <!-- Навигация -->
+        <nav class="mb-6">
+            <ol class="flex items-center space-x-2 text-sm text-gray-500">
+                <li><a href="{% url 'index' %}" class="hover:text-blue-600">Главная</a></li>
+                <li class="text-gray-400">/</li>
+                <li><a href="{% url 'photo_sessions_list' %}" class="hover:text-blue-600">Фотосессии</a></li>
+                <li class="text-gray-400">/</li>
+                <li class="text-gray-900">{{ session.title }}</li>
+            </ol>
+        </nav>
+
+        <!-- Основная информация о фотосессии -->
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden mb-8">
+            <!-- Заголовок -->
+            <div class="h-64 bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center relative">
+                <div class="text-center text-white">
+                    <h1 class="text-4xl font-bold mb-2">{{ session.title }}</h1>
+                    <p class="text-xl opacity-90">{{ session.get_session_type_display }}</p>
+                </div>
+                
+                <!-- Статус и рекомендуемая -->
+                <div class="absolute top-4 right-4 space-y-2">
+                    <span class="bg-{{ session.get_status_color }}-100 text-{{ session.get_status_color }}-800 px-3 py-1 rounded-full text-sm font-semibold block">
+                        {{ session.get_status_display }}
+                    </span>
+                    {% if session.is_featured %}
+                        <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-semibold block">
+                            ⭐ Рекомендуемая
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Детали -->
+            <div class="p-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                    <!-- Описание -->
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-4">Описание</h3>
+                        <p class="text-gray-700 text-lg leading-relaxed">{{ session.description }}</p>
+                        
+                        <!-- Теги -->
+                        {% if session_tags %}
+                        <div class="mt-6">
+                            <h4 class="font-semibold text-gray-700 mb-2">Теги:</h4>
+                            <div class="flex flex-wrap gap-2">
+                                {% for tag in session_tags %}
+                                <a href="{% url 'sessions_by_tag' tag.name %}" 
+                                   class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm hover:bg-blue-200 transition-colors">
+                                    {{ tag.name }}
+                                    <span class="text-blue-600 text-xs">({{ tag.sessions_count }})</span>
+                                </a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Основная информация -->
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-4">Детали</h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                                <span class="font-semibold text-gray-600">Цена:</span>
+                                <span class="text-2xl font-bold text-blue-600">{{ session.price|floatformat:0 }} ₽</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                                <span class="font-semibold text-gray-600">Длительность:</span>
+                                <span class="text-lg">{{ session.duration_hours }} час{{ session.duration_hours|pluralize:"а,ов" }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                                <span class="font-semibold text-gray-600">Тип сессии:</span>
+                                <span class="text-lg">{{ session.get_session_type_display }}</span>
+                            </div>
+                            {% if session.photographer_name %}
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                                <span class="font-semibold text-gray-600">Фотограф:</span>
+                                <span class="text-lg">{{ session.photographer_name }}</span>
+                            </div>
+                            {% endif %}
+                            {% if session.location %}
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                                <span class="font-semibold text-gray-600">Место:</span>
+                                <span class="text-lg">{{ session.location }}</span>
+                            </div>
+                            {% endif %}
+                            {% if session_stats.photo_count %}
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                                <span class="font-semibold text-gray-600">Количество фотографий:</span>
+                                <span class="text-lg">{{ session_stats.photo_count }}</span>
+                            </div>
+                            {% endif %}
+                            <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                                <span class="font-semibold text-gray-600">Статус:</span>
+                                <span class="text-lg bg-{{ session.get_status_color }}-100 text-{{ session.get_status_color }}-800 px-3 py-1 rounded-full">
+                                    {{ session.get_status_display }}
+                                </span>
+                            </div>
+                            <div class="flex justify-between items-center py-2">
+                                <span class="font-semibold text-gray-600">Создана:</span>
+                                <span class="text-lg">{{ session.created_at|date:"d.m.Y H:i" }}</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Кнопка заказа -->
+                        <div class="mt-6">
+                            <a href="{% url 'order' 1 %}" class="w-full bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors text-center block text-lg font-semibold">
+                                Заказать фотосессию
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Похожие фотосессии -->
+        {% if related_sessions %}
+        <div class="mb-8">
+            <h3 class="text-2xl font-bold text-gray-900 mb-6">Похожие фотосессии</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                {% for related_session in related_sessions %}
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+                    <div class="h-32 bg-gradient-to-br from-gray-400 to-gray-600 flex items-center justify-center">
+                        <span class="text-white font-semibold">
+                            {{ related_session.get_session_type_display }}
+                        </span>
+                    </div>
+                    <div class="p-4">
+                        <h4 class="font-semibold mb-2">{{ related_session.title }}</h4>
+                        <div class="flex justify-between items-center">
+                            <span class="text-lg font-bold text-blue-600">{{ related_session.price|floatformat:0 }} ₽</span>
+                            <a href="{{ related_session.get_absolute_url }}" class="text-blue-600 hover:text-blue-800 text-sm font-semibold">
+                                Подробнее →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+{% endblock %}

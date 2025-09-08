@@ -1,0 +1,368 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Статистика - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto">
+    <!-- Заголовок страницы -->
+    <div class="mb-8">
+        <nav class="flex items-center space-x-2 text-sm text-gray-600 mb-4">
+            <a href="{% url 'index' %}" class="hover:text-blue-600">Главная</a>
+            <span>→</span>
+            <span class="text-gray-900">Статистика</span>
+        </nav>
+        
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Статистика по фотоуслугам</h1>
+            <p class="text-gray-600 max-w-3xl mx-auto">
+                Подробная аналитика работы фотостудии: статистика по фотосессиям, клиентам и доходам.
+            </p>
+        </div>
+    </div>
+
+    <!-- Общая статистика -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <div class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
+                        <svg class="w-4 h-4 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-600">Всего фотосессий</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ general_stats.total_sessions|default:0 }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <div class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                        <svg class="w-4 h-4 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-600">Завершено</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ general_stats.completed_sessions|default:0 }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <div class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
+                        <svg class="w-4 h-4 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-600">Общий доход</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ general_stats.total_revenue|floatformat:0|default:"0" }} ₽</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-md p-6">
+            <div class="flex items-center">
+                <div class="flex-shrink-0">
+                    <div class="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center">
+                        <svg class="w-4 h-4 text-yellow-600" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-600">Средняя цена</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ general_stats.avg_price|floatformat:0|default:"0" }} ₽</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <!-- Статистика по типам фотосессий -->
+        <div class="bg-white rounded-lg shadow-md">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Статистика по типам</h3>
+            </div>
+            <div class="p-6">
+                {% if type_stats %}
+                    <div class="space-y-4">
+                        {% for type_data in type_stats %}
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-gray-900">
+                                        {{ type_data.session_type|capfirst }}
+                                    </h4>
+                                    <div class="text-sm text-gray-600">
+                                        {{ type_data.count }} 
+                                        {% if type_data.count == 1 %}
+                                            фотосессия
+                                        {% elif type_data.count|slice:"-1" in "234" and type_data.count not in "12,13,14" %}
+                                            фотосессии
+                                        {% else %}
+                                            фотосессий
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-lg font-semibold text-green-600">
+                                        {{ type_data.total_revenue|floatformat:0 }} ₽
+                                    </div>
+                                    <div class="text-sm text-gray-500">
+                                        ср. {{ type_data.avg_price|floatformat:0 }} ₽
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-8">
+                        <div class="text-gray-400 mb-2">
+                            <svg class="w-12 h-12 mx-auto" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm0 4a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <p class="text-gray-500">Нет данных по типам фотосессий</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Статистика по статусам -->
+        <div class="bg-white rounded-lg shadow-md">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">Статистика по статусам</h3>
+            </div>
+            <div class="p-6">
+                {% if status_stats %}
+                    <div class="space-y-4">
+                        {% for status_data in status_stats %}
+                            <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                                <div class="flex items-center flex-1">
+                                    <div class="w-4 h-4 rounded-full mr-3
+                                        {% if status_data.status == 'available' %}bg-green-500
+                                        {% elif status_data.status == 'booked' %}bg-yellow-500
+                                        {% elif status_data.status == 'completed' %}bg-blue-500
+                                        {% else %}bg-gray-500{% endif %}">
+                                    </div>
+                                    <div>
+                                        <h4 class="font-medium text-gray-900">
+                                            {{ status_data.status|capfirst }}
+                                        </h4>
+                                        <div class="text-sm text-gray-600">
+                                            Фотосессий: {{ status_data.count }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-2xl font-bold text-blue-600">{{ status_data.count }}</div>
+                                    <div class="text-sm text-gray-500">
+                                        {% widthratio status_data.count general_stats.total_sessions 100 %}%
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-8">
+                        <div class="text-gray-400 mb-2">
+                            <svg class="w-12 h-12 mx-auto" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <p class="text-gray-500">Нет данных по статусам</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+        <!-- Топ клиентов -->
+        <div class="bg-white rounded-lg shadow-md">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">🏆 Топ клиентов</h3>
+            </div>
+            <div class="p-6">
+                {% if top_clients %}
+                    <div class="space-y-4">
+                        {% for client in top_clients %}
+                            <div class="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg">
+                                <div class="flex-shrink-0">
+                                    {% if client.avatar %}
+                                        <img src="{{ client.avatar.url }}" 
+                                             alt="{{ client.name }}"
+                                             class="w-10 h-10 rounded-full">
+                                    {% else %}
+                                        <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
+                                            <span class="text-sm font-bold text-white">
+                                                {{ client.name|first|upper }}
+                                            </span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="flex-1 min-w-0">
+                                    <h4 class="font-medium text-gray-900 truncate">{{ client.name }}</h4>
+                                    <div class="text-sm text-gray-500">
+                                        {{ client.session_count }} 
+                                        {% if client.session_count == 1 %}
+                                            фотосессия
+                                        {% elif client.session_count|slice:"-1" in "234" and client.session_count not in "12,13,14" %}
+                                            фотосессии
+                                        {% else %}
+                                            фотосессий
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                
+                                <div class="text-right">
+                                    <div class="text-lg font-semibold text-green-600">
+                                        {{ client.total_spent|floatformat:0 }} ₽
+                                    </div>
+                                    <div class="text-sm text-gray-500">потрачено</div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-8">
+                        <div class="text-gray-400 mb-2">
+                            <svg class="w-12 h-12 mx-auto" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <p class="text-gray-500">Нет данных по клиентам</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Популярные теги -->
+        <div class="bg-white rounded-lg shadow-md">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-semibold text-gray-900">🔥 Популярные теги</h3>
+            </div>
+            <div class="p-6">
+                {% if popular_tags %}
+                    <div class="space-y-3">
+                        {% for tag in popular_tags %}
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <div class="flex items-center flex-1">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+                                        #{{ tag.name }}
+                                    </span>
+                                </div>
+                                <div class="text-right ml-4">
+                                    <div class="text-lg font-semibold text-blue-600">{{ tag.usage_count }}</div>
+                                    <div class="text-xs text-gray-500">использований</div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="mt-4 text-center">
+                        <a href="{% url 'tag_list' %}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                            Посмотреть все теги →
+                        </a>
+                    </div>
+                {% else %}
+                    <div class="text-center py-8">
+                        <div class="text-gray-400 mb-2">
+                            <svg class="w-12 h-12 mx-auto" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M9.243 3.03a1 1 0 01.727 1.213L9.53 6h2.94l.56-2.243a1 1 0 111.94.486L14.53 6H17a1 1 0 110 2h-2.97l-1 4H15a1 1 0 110 2h-2.47l-.56 2.242a1 1 0 11-1.94-.485L10.47 14H7.53l-.56 2.242a1 1 0 11-1.94-.485L5.47 14H3a1 1 0 110-2h2.97l1-4H5a1 1 0 110-2h2.47l.56-2.243a1 1 0 011.213-.727zM9.03 8l-1 4h2.94l1-4H9.03z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <p class="text-gray-500">Нет данных по тегам</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Диапазоны цен -->
+    <div class="bg-white rounded-lg shadow-md mb-8">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-semibold text-gray-900">💰 Ценовые диапазоны</h3>
+        </div>
+        <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="text-center p-6 bg-green-50 rounded-lg">
+                    <div class="text-3xl font-bold text-green-600 mb-2">
+                        {{ general_stats.min_price|floatformat:0|default:"0" }} ₽
+                    </div>
+                    <div class="text-sm text-gray-600 font-medium">Минимальная цена</div>
+                </div>
+                
+                <div class="text-center p-6 bg-blue-50 rounded-lg">
+                    <div class="text-3xl font-bold text-blue-600 mb-2">
+                        {{ general_stats.avg_price|floatformat:0|default:"0" }} ₽
+                    </div>
+                    <div class="text-sm text-gray-600 font-medium">Средняя цена</div>
+                </div>
+                
+                <div class="text-center p-6 bg-purple-50 rounded-lg">
+                    <div class="text-3xl font-bold text-purple-600 mb-2">
+                        {{ general_stats.max_price|floatformat:0|default:"0" }} ₽
+                    </div>
+                    <div class="text-sm text-gray-600 font-medium">Максимальная цена</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Кнопки действий -->
+    <div class="text-center">
+        <div class="space-x-4">
+            <a href="{% url 'photo_sessions_list' %}" 
+               class="inline-flex items-center px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
+                <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                </svg>
+                Посмотреть фотосессии
+            </a>
+            
+            <a href="{% url 'index' %}" 
+               class="inline-flex items-center px-6 py-3 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition-colors">
+                <svg class="w-5 h-5 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L9 5.414V17a1 1 0 102 0V5.414l5.293 5.293a1 1 0 001.414-1.414l-7-7z" clip-rule="evenodd"></path>
+                </svg>
+                На главную
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .container {
+        animation: fadeIn 0.5s ease-in;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .bg-gray-50:hover {
+        background-color: #f3f4f6;
+        transition: background-color 0.2s ease;
+    }
+    
+    .shadow-md:hover {
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        transition: box-shadow 0.3s ease;
+    }
+</style>
+{% endblock %}

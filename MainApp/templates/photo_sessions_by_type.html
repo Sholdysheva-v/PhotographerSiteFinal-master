@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Все фотосессии - Фотоуслуги{% endblock %}
+
+{% block content %}
+    <div class="mb-8">
+        <h1 class="text-4xl font-bold text-gray-900 mb-4">Фотосессии по типу: {{ type_display }}</h1>
+    </div>
+
+    <!-- Список фотосессий -->
+    {% if sessions %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for session in sessions %}
+            <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+                <div class="h-48 bg-gradient-to-br from-blue-400 to-purple-500 flex items-center justify-center">
+                    <span class="text-white text-lg font-semibold">
+                        {{ session.get_session_type_display }}
+                    </span>
+                </div>
+                <div class="p-6">
+                    <div class="flex items-start justify-between mb-2">
+                        <h4 class="text-xl font-semibold flex-1">{{ session.title }}</h4>
+                        {% if session.is_featured %}
+                            <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs font-semibold ml-2">
+                                ⭐ Рекомендуемая
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    <p class="text-gray-600 mb-3">{{ session.description|truncatewords:20 }}</p>
+                    
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-2xl font-bold text-blue-600">{{ session.price|floatformat:0 }} ₽</span>
+                        <span class="bg-{{ session.get_status_color }}-100 text-{{ session.get_status_color }}-800 px-2 py-1 rounded-full text-xs font-semibold">
+                            {{ session.get_status_display }}
+                        </span>
+                    </div>
+                    
+                    <div class="text-sm text-gray-500 mb-4">
+                        <p>Длительность: {{ session.duration_hours }} ч.</p>
+                        <p>Фотограф: {{ session.photographer_name }}</p>
+                        <p>Место: {{ session.location|truncatewords:8 }}</p>
+                    </div>
+                    
+                    <a href="{{ session.get_absolute_url }}" class="w-full bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors text-center block">
+                        Подробнее
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="mt-8 text-center">
+            <p class="text-gray-600">Показано: {{ sessions.count }} фотосессий</p>
+        </div>
+    {% else %}
+        <div class="text-center py-12">
+            <div class="bg-gray-50 rounded-lg p-8 max-w-md mx-auto">
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Фотосессии не найдены</h3>
+                <p class="text-gray-600 mb-4">По выбранным критериям фотосессии не найдены</p>
+                <a href="{% url 'photo_sessions_list' %}" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                    Сбросить фильтры
+                </a>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}404 - Страница не найдена{% endblock %}
+
+{% block content %}
+    <div class="text-center py-12">
+        <div class="max-w-md mx-auto">
+            <div class="bg-red-50 border border-red-200 rounded-lg p-8">
+                <h2 class="text-4xl font-bold text-red-600 mb-4">404</h2>
+                <h3 class="text-xl font-semibold text-red-800 mb-4">Страница не найдена</h3>
+                {% if error_message %}
+                    <p class="text-red-600 mb-4">{{ error_message }}</p>
+                {% endif %}
+                <p class="text-gray-700 mb-6">Запрашиваемая страница не существует или была перемещена.</p>
+                <a href="{% url 'index' %}" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors font-semibold">
+                    Вернуться на главную
+                </a>
+            </div>
+        </div>
+    </div>
+{% endblock %} 

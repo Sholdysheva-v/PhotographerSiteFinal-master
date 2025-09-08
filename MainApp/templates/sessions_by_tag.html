@@ -1,0 +1,187 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load photo_tags %}
+
+{% block title %}Фотосессии с тегом "{{ tag.name }}" - {{ block.super }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto">
+    <!-- Заголовок страницы -->
+    <div class="mb-8">
+        <nav class="flex items-center space-x-2 text-sm text-gray-600 mb-4">
+            <a href="{% url 'index' %}" class="hover:text-blue-600">Главная</a>
+            <span>→</span>
+            <a href="{% url 'photo_sessions_list' %}" class="hover:text-blue-600">Фотосессии</a>
+            <span>→</span>
+            <span class="text-gray-900">Тег: {{ tag.name }}</span>
+        </nav>
+        
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-900 mb-2">
+                    Фотосессии с тегом "{{ tag.name }}"
+                </h1>
+                {% if tag.description %}
+                <p class="text-gray-600 max-w-3xl">{{ tag.description }}</p>
+                {% endif %}
+            </div>
+            
+            <!-- Статистика тега -->
+            <div class="bg-white p-4 rounded-lg shadow-sm border">
+                <div class="text-center">
+                    <div class="text-2xl font-bold text-blue-600">{{ sessions.count }}</div>
+                    <div class="text-sm text-gray-600">
+                        {% if sessions.count == 1 %}
+                            фотосессия
+                        {% elif sessions.count|divisibleby:1 and sessions.count|add:"0"|slice:"-1" in "234" and sessions.count not in "12,13,14" %}
+                            фотосессии
+                        {% else %}
+                            фотосессий
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if sessions %}
+        <!-- Сетка фотосессий -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            {% for session in sessions %}
+                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow">
+                    <!-- Изображение -->
+                    {% if session.preview_image %}
+                        <img src="{{ session.preview_image.url }}" 
+                             alt="{{ session.title }}"
+                             class="w-full h-48 object-cover">
+                    {% else %}
+                        <div class="w-full h-48 bg-gray-200 flex items-center justify-center">
+                            <div class="text-gray-400">
+                                <svg class="w-12 h-12" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Содержимое карточки -->
+                    <div class="p-4">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">
+                            <a href="{% url 'photo_session_detail' session.slug %}" 
+                               class="hover:text-blue-600 transition-colors">
+                                {{ session.title }}
+                            </a>
+                        </h3>
+                        
+                        <p class="text-gray-600 text-sm mb-3 line-clamp-2">
+                            {{ session.description|truncatewords:15 }}
+                        </p>
+                        
+                        <!-- Информация о фотосессии -->
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-2xl font-bold text-blue-600">
+                                {{ session.price|floatformat:0 }} ₽
+                            </span>
+                            <span class="text-sm text-gray-500">
+                                {{ session.duration_hours }}ч
+                            </span>
+                        </div>
+                        
+                        <!-- Тип и статус -->
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                {{ session.get_session_type_display }}
+                            </span>
+                            {% if session.status %}
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                    {% if session.status == 'available' %}bg-green-100 text-green-800
+                                    {% elif session.status == 'booked' %}bg-yellow-100 text-yellow-800
+                                    {% elif session.status == 'completed' %}bg-gray-100 text-gray-800
+                                    {% else %}bg-red-100 text-red-800{% endif %}">
+                                    {{ session.get_status_display }}
+                                </span>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Теги -->
+                        {% if session.tags.all %}
+                            <div class="flex flex-wrap gap-1 mb-3">
+                                {% for tag in session.tags.all %}
+                                    <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-gray-100 text-gray-700 hover:bg-gray-200 transition-colors">
+                                        {% if tag.name == tag_name %}
+                                            <span class="w-1.5 h-1.5 bg-blue-500 rounded-full mr-1"></span>
+                                        {% endif %}
+                                        {{ tag.name }}
+                                    </span>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Кнопка действия -->
+                        <div class="flex space-x-2">
+                            <a href="{% url 'photo_session_detail' session.slug %}" 
+                               class="flex-1 bg-blue-600 text-white text-center py-2 px-4 rounded-md hover:bg-blue-700 transition-colors">
+                                Подробнее
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Связанные теги -->
+        {% get_related_tags tag_name as related_tags %}
+        {% if related_tags %}
+            <div class="bg-white rounded-lg p-6 shadow-sm">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Похожие теги</h3>
+                <div class="flex flex-wrap gap-2">
+                    {% for related_tag in related_tags %}
+                        <a href="{% url 'sessions_by_tag' related_tag.name %}"
+                           class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-700 hover:bg-blue-100 hover:text-blue-800 transition-colors">
+                            {{ related_tag.name }}
+                            <span class="ml-1 text-xs text-gray-500">({{ related_tag.session_count }})</span>
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+        
+    {% else %}
+        <!-- Пустое состояние -->
+        <div class="text-center py-12">
+            <div class="text-gray-400 mb-4">
+                <svg class="w-16 h-16 mx-auto" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                </svg>
+            </div>
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">
+                Фотосессии с тегом "{{ tag.name }}" не найдены
+            </h3>
+            <p class="text-gray-600 mb-4">
+                К сожалению, пока нет фотосессий с таким тегом.
+            </p>
+            <div class="space-x-4">
+                <a href="{% url 'photo_sessions_list' %}" 
+                   class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors">
+                    Посмотреть все фотосессии
+                </a>
+                <a href="{% url 'index' %}" 
+                   class="inline-flex items-center px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 transition-colors">
+                    На главную
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+</style>
+{% endblock %}
